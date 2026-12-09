@@ -16,3 +16,5 @@ delete one. The CI gate checks that rows are only added.
 | 2026-12-09 06:23 | agent:security-reviewer | finding | F11 [should-fix] security-reviewer: routes match on URL-normalised pathname, not the raw path; /x/../a3, %2e%2e and //host/ targets reach a3, unlike Contracts 'matched exactly' | `94777b8` |
 | 2026-12-09 06:24 | agent:architect | review | PR #2: matches Contracts, ADR 0001 and overview; no doc edit needed; Content-Length fine; 1 should-fix (Article X authorship), 4 nits | `94777b8` |
 | 2026-12-09 06:24 | agent:architect | finding | F12 [should-fix] architect: GitHub lists the owner as PR author while the owner is the only required code-owner reviewer (Article X); open agent PRs from a bot account | `94777b8` |
+| 2026-12-09 06:25 | @mrmushfiq | waived | F12: solo demo repo; a real team gives agents a bot account or adds a second reviewer. |  |
+| 2026-12-09 06:25 | @mrmushfiq | note | Owner accepts that the Approved copy check cannot pass on the backend slice; the frontend slice brings the strings. Fix round: F10, F11. |  |
