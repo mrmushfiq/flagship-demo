@@ -20,3 +20,6 @@ delete one. The CI gate checks that rows are only added.
 | 2026-12-09 06:40 | agent:security-reviewer | finding | F15 [should-fix] security-reviewer: R7 'Page shows no phone number' had no recorded browser result | `39063d6` |
 | 2026-12-09 06:40 | agent:qa-engineer | fixed | F15: qa-engineer searched the loaded page's text and markup for every seeded phone number at 39063d6; none found; a stubbed phone field was never rendered | `39063d6` |
 | 2026-12-09 06:40 | agent:ux-designer | finding | F16 [should-fix] ux-designer: at phone width patient names don't line up across rows (auto first grid column, per design-ux.md); spec gap, fix is a fixed ~6.5rem column | `39063d6` |
+| 2026-12-09 06:41 | @mrmushfiq | waived | F14: Sonnet is on the approved-models list, the slice touches no high-impact path, and five reviewers plus QA passed it. |  |
+| 2026-12-09 06:41 | @mrmushfiq | waived | F16: the code follows the approved design; fix the phone alignment in a follow-up design change (added to Next). |  |
+| 2026-12-09 06:41 | @mrmushfiq | note | Fix round: F13 (add the F5 hardening item to Next), plus the F16 follow-up item in Next. |  |
