@@ -21,3 +21,7 @@ delete one. The CI gate checks that rows are only added.
 | 2026-12-09 06:15 | @mrmushfiq | waived | F4: demo app with made-up patients only; sign-in and an audit log come before any real data (owner, 2026-12-09; covers TLS per answer 1a) |  |
 | 2026-12-09 06:15 | @mrmushfiq | fixed | F9 waiver of Articles V and VII recorded in this record (note and waived rows for F1 to F4) |  |
 | 2026-12-09 06:15 | @mrmushfiq | approved | spec, tier 3 fp:f83ab2a23851 |  |
+| 2026-12-09 06:21 | agent:backend-engineer | fixed | F6: handler catches errors and answers a fixed 500; malformed-target test in test/server.test.mjs (slice backend, PR #2) | `b60ddd2` |
+| 2026-12-09 06:25 | @mrmushfiq | waived | F5: no-CORS pinned in b60ddd2; the rest is out of scope, tracked in Next. |  |
+| 2026-12-09 06:25 | @mrmushfiq | waived | F7: demo app; raise engines to Node 22 before real data. |  |
+| 2026-12-09 06:25 | @mrmushfiq | waived | F8: owner's answer 3a: the reason is needed for the call. |  |
