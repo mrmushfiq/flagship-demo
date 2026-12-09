@@ -8,7 +8,9 @@ Updated: 2026-12-09
 ## Next
 1. Search appointments by patient name.
 2. Show today's appointment count in the header.
-3. Add sign-in, an audit log and TLS
+3. Add sign-in, an audit log and TLS.
+4. Harden the server: Host allow-list, Origin check, no-store and framing headers (security finding F5 from add-reminder-calls).
+5. Line up patient names across rows of the reminder-call list at phone width (design follow-up, finding F16 from add-reminder-calls).
 
 ## Recently merged
 - add-reminder-calls (tier 3): reminder-call list for tomorrow's appointments with mark and undo, 2026-12-09. Spec: `specs/reminder-calls/spec.md`; archive: `specs/changes/archive/2026-12-09-add-reminder-calls/`.
