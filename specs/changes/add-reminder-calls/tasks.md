@@ -28,20 +28,20 @@ Depends on: none
 
 ### Tests first
 
-- [ ] T001 [backend-engineer] Write unit tests for the reminder rules with a fixed `now`: tomorrow filter and time order, midnight boundaries, empty list, called state per row, mark, mark twice, undo and undo of an unmarked one, refusal of an appointment not tomorrow and of an unknown id, and rows holding exactly the five `ReminderCallRow` keys (R1, R2, R3, R4, R5, R7)
+- [x] T001 [backend-engineer] Write unit tests for the reminder rules with a fixed `now`: tomorrow filter and time order, midnight boundaries, empty list, called state per row, mark, mark twice, undo and undo of an unmarked one, refusal of an appointment not tomorrow and of an unknown id, and rows holding exactly the five `ReminderCallRow` keys (R1, R2, R3, R4, R5, R7)
       Files: `test/reminders.test.mjs`
-- [ ] T002 [P] [backend-engineer] Write route tests with `createApp({ appointments, now })` that pin design.md Contracts: GET /api/reminder-calls; POST and DELETE /api/reminder-calls/:id with 200, 404, 409 and 415 and their exact error bodies; check order 415, 404, 409; the exact media-type rule (`application/json; charset=utf-8` passes; `application/jsonx`, `text/json` and a missing header answer 415); 415 only on paths matching `^/api/reminder-calls/[^/]+$` (a non-JSON POST to `/api/reminder-calls` or `/api/reminder-calls/a3/x` answers 404); a refused request changes nothing; a mark shows in a later GET; `OPTIONS /api/reminder-calls/a3` returns no `Access-Control-Allow-*` header (threat model F5); a raw request with a malformed request target gets an answer and the server still answers a following request (threat model F6); extend "never exposes a phone number" to the GET, POST and DELETE responses; GET /api/appointments keeps its four fields (R1, R3, R4, R5, R7)
+- [x] T002 [P] [backend-engineer] Write route tests with `createApp({ appointments, now })` that pin design.md Contracts: GET /api/reminder-calls; POST and DELETE /api/reminder-calls/:id with 200, 404, 409 and 415 and their exact error bodies; check order 415, 404, 409; the exact media-type rule (`application/json; charset=utf-8` passes; `application/jsonx`, `text/json` and a missing header answer 415); 415 only on paths matching `^/api/reminder-calls/[^/]+$` (a non-JSON POST to `/api/reminder-calls` or `/api/reminder-calls/a3/x` answers 404); a refused request changes nothing; a mark shows in a later GET; `OPTIONS /api/reminder-calls/a3` returns no `Access-Control-Allow-*` header (threat model F5); a raw request with a malformed request target gets an answer and the server still answers a following request (threat model F6); extend "never exposes a phone number" to the GET, POST and DELETE responses; GET /api/appointments keeps its four fields (R1, R3, R4, R5, R7)
       Files: `test/server.test.mjs`
-- [ ] T003 [P] [backend-engineer] Extend "never exposes a phone number" so the appointment list also never carries `reminderCalled` (R7)
+- [x] T003 [P] [backend-engineer] Extend "never exposes a phone number" so the appointment list also never carries `reminderCalled` (R7)
       Files: `test/appointments.test.mjs`
 
 ### Implementation
 
-- [ ] T004 [P] [backend-engineer] Add `reminderCalled: false` to every seeded appointment record (R3)
+- [x] T004 [P] [backend-engineer] Add `reminderCalled: false` to every seeded appointment record (R3)
       Files: `src/appointments/appointments.mjs`
-- [ ] T005 [P] [backend-engineer] Add `isTomorrow`, `listReminderCalls` and `setReminderCalled` with an explicit five-key allow-list and `called: a.reminderCalled === true`, until T001 passes (R1, R2, R3, R4, R5, R7)
+- [x] T005 [P] [backend-engineer] Add `isTomorrow`, `listReminderCalls` and `setReminderCalled` with an explicit five-key allow-list and `called: a.reminderCalled === true`, until T001 passes (R1, R2, R3, R4, R5, R7)
       Files: `src/appointments/reminders.mjs`
-- [ ] T006 [backend-engineer] Add the three `/api/reminder-calls` routes exactly as design.md Contracts: exact path match, raw `:id` segment matched against the id pattern and never passed to `decodeURIComponent`, media type compared exactly (part before `;`, trimmed, lower-cased, equal to `application/json`), check order 415, 404, 409, fixed error bodies, JSON content type on every response, no CORS headers. Add the `now` option on `createApp`, with `appointments` defaulting to `seedAppointments(now())`. Wrap the request handler so any thrown error answers a fixed `500 {"error":"server error"}` and logs nothing from the request (threat model F6). Done when T002 and T003 pass (R1, R3, R4, R5, R7)
+- [x] T006 [backend-engineer] Add the three `/api/reminder-calls` routes exactly as design.md Contracts: exact path match, raw `:id` segment matched against the id pattern and never passed to `decodeURIComponent`, media type compared exactly (part before `;`, trimmed, lower-cased, equal to `application/json`), check order 415, 404, 409, fixed error bodies, JSON content type on every response, no CORS headers. Add the `now` option on `createApp`, with `appointments` defaulting to `seedAppointments(now())`. Wrap the request handler so any thrown error answers a fixed `500 {"error":"server error"}` and logs nothing from the request (threat model F6). Done when T002 and T003 pass (R1, R3, R4, R5, R7)
       Files: `src/server.mjs`
 
 ## Slice: frontend

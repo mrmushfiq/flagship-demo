@@ -8,13 +8,15 @@ function at(daysFromToday, hour, minute = 0, now = new Date()) {
   return d.toISOString();
 }
 
+// reminderCalled: whether the front desk has made tomorrow's reminder call.
+// Kept in memory only, so a restart resets every mark.
 export function seedAppointments(now = new Date()) {
   return [
-    { id: "a1", patientId: "p1", startsAt: at(0, 9, 0, now), reason: "Check-up" },
-    { id: "a2", patientId: "p2", startsAt: at(0, 10, 30, now), reason: "Follow-up" },
-    { id: "a3", patientId: "p3", startsAt: at(1, 11, 0, now), reason: "Vaccination" },
-    { id: "a4", patientId: "p4", startsAt: at(1, 14, 15, now), reason: "Check-up" },
-    { id: "a5", patientId: "p1", startsAt: at(3, 16, 0, now), reason: "Lab results" },
+    { id: "a1", patientId: "p1", startsAt: at(0, 9, 0, now), reason: "Check-up", reminderCalled: false },
+    { id: "a2", patientId: "p2", startsAt: at(0, 10, 30, now), reason: "Follow-up", reminderCalled: false },
+    { id: "a3", patientId: "p3", startsAt: at(1, 11, 0, now), reason: "Vaccination", reminderCalled: false },
+    { id: "a4", patientId: "p4", startsAt: at(1, 14, 15, now), reason: "Check-up", reminderCalled: false },
+    { id: "a5", patientId: "p1", startsAt: at(3, 16, 0, now), reason: "Lab results", reminderCalled: false },
   ];
 }
 
