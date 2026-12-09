@@ -14,6 +14,7 @@ Updated: 2026-12-09
 6. Upstream the trace fix to the Flagship plugin: test-plan rows with Kind "manual" are manual checks, not missing files (fixed locally in `.flagship/scripts/trace.mjs` by #5; the next `flagship init` would overwrite it).
 
 ## Recently merged
+- fix-readme-capabilities (tier 0): `specs/README.md` lists `reminder-calls` as a capability instead of "none yet", 2026-12-09.
 - add-reminder-calls (tier 3): reminder-call list for tomorrow's appointments with mark and undo, 2026-12-09. Spec: `specs/reminder-calls/spec.md`; archive: `specs/changes/archive/2026-12-09-add-reminder-calls/`.
 (keep the last five; the archive keeps the rest)
 
