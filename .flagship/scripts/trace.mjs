@@ -15,7 +15,8 @@
 // - the changed files, riskiest first (high-impact, then data, infra,
 //   server ...), with owner, task and lines;
 // - each requirement and scenario with its test, and whether the test
-//   changed in this pull request.
+//   changed in this pull request (changed, unchanged, missing, or manual
+//   for a test-plan row whose Kind is "manual").
 // Exit 0: no findings. 1: findings. 2: usage error.
 
 import { existsSync, readdirSync, statSync } from "node:fs";
@@ -161,13 +162,17 @@ export function trace(root, project, { base, head, folder, slice: sliceName = nu
             .filter((task) => task.refs.includes(req.number))
             .flatMap((task) => task.files.filter((file) => TEST_FILE.test(file)))
             .map((file) => ({ file, scenario: "", name: "" }));
+      // A row whose Kind is "manual" is a check a person runs; its Test
+      // cell names where (such as "browser"), not a file.
       const tests = planned
         .filter((row) => row.file)
         .map((row) => ({
           file: row.file,
           scenario: row.scenario,
           name: row.name,
-          state: changed.has(row.file) ? "changed" : existsSync(path.join(root, row.file)) ? "unchanged" : "missing",
+          state: isManual(row)
+            ? "manual"
+            : changed.has(row.file) ? "changed" : existsSync(path.join(root, row.file)) ? "unchanged" : "missing",
         }));
       requirements.push({ number: req.number, name: req.name, scenarios: req.scenarios.map((scenario) => scenario.name), tests });
       if (tests.length === 0) findings.push(`R${req.number} (${req.name}): no test ${plan ? "in the test plan" : "in tasks.md"}`);
@@ -175,7 +180,9 @@ export function trace(root, project, { base, head, folder, slice: sliceName = nu
         if (slice && !tasks.some((task) => covers(task, test.file))) continue;
         findings.push(`R${req.number}: the test plan names ${test.file}, which is not in the pull request or the repo`);
       }
-      if (tests.length > 0 && tests.every((test) => test.state === "unchanged")) {
+      // Manual checks have no file to change, so only file tests decide this note.
+      const fileTests = tests.filter((test) => test.state !== "manual");
+      if (fileTests.length > 0 && fileTests.every((test) => test.state === "unchanged")) {
         notes.push(`R${req.number}: its tests exist but none changed in this pull request`);
       }
     }
@@ -217,6 +224,11 @@ export function findChangeFolder(root, id) {
     .filter((name) => statSync(path.join(archive, name)).isDirectory())
     .filter((name) => name.replace(/^\d{4}-\d{2}-\d{2}-/, "") === id).sort();
   return matches.length > 0 ? path.join(archive, matches.at(-1)) : null;
+}
+
+/** A test-plan row whose Kind cell is "manual" (any case). */
+function isManual(row) {
+  return (row.kind ?? "").trim().toLowerCase() === "manual";
 }
 
 function rank(kind) {
