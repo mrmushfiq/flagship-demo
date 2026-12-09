@@ -23,3 +23,4 @@ delete one. The CI gate checks that rows are only added.
 | 2026-12-09 06:41 | @mrmushfiq | waived | F14: Sonnet is on the approved-models list, the slice touches no high-impact path, and five reviewers plus QA passed it. |  |
 | 2026-12-09 06:41 | @mrmushfiq | waived | F16: the code follows the approved design; fix the phone alignment in a follow-up design change (added to Next). |  |
 | 2026-12-09 06:41 | @mrmushfiq | note | Fix round: F13 (add the F5 hardening item to Next), plus the F16 follow-up item in Next. |  |
+| 2026-12-09 06:42 | agent:frontend-engineer | fixed | F13: F5 server-hardening item added to Next in specs/state.md, with the F16 follow-up item and the missing full stop; main session checked the diff (claude-opus-5-5 via launch override) | `5fa35c8` |
