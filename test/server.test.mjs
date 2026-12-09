@@ -292,7 +292,10 @@ test("OPTIONS /api/reminder-calls/:id sends no Access-Control-Allow-* header", a
 });
 
 test("a malformed request target answers without crashing, and the server still answers a following request", async (t) => {
-  const { base, port } = start(t);
+  const { base, port, appointments } = start(t);
+  await call(base, "/api/reminder-calls/a3", { method: "POST", headers: JSON_TYPE, body: "{}" });
+  // Nothing from the request may be logged (threat model F6).
+  const logs = ["log", "error", "warn", "info", "debug"].map((name) => t.mock.method(console, name, () => {}));
   for (const target of ["http://localhost:99999/api/reminder-calls", "http://[bad/"]) {
     const response = await raw(port, `GET ${target} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n`);
     const [head, body] = response.split("\r\n\r\n");
@@ -300,9 +303,95 @@ test("a malformed request target answers without crashing, and the server still 
     assert.match(head, /content-type: application\/json/i);
     assert.equal(body, '{"error":"server error"}');
   }
+  for (const mock of logs) assert.equal(mock.mock.callCount(), 0);
+  // The process kept running, so the mark made before is still there.
+  assert.equal(appointments.find((a) => a.id === "a3").reminderCalled, true);
   const { res, body } = await call(base, "/api/reminder-calls");
   assert.equal(res.status, 200);
-  assert.equal(body.length, 2);
+  assert.deepEqual(body.map((r) => [r.id, r.called]), [["a3", true], ["a4", false]]);
+});
+
+// fetch resolves dot segments before sending, so these go over a raw socket to
+// reach the server exactly as written.
+function rawJson(port, method, target, contentType = "application/json") {
+  return raw(port, `${method} ${target} HTTP/1.1\r\nHost: localhost\r\nContent-Type: ${contentType}\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}`);
+}
+
+function statusOf(response) {
+  return Number(response.split(" ", 2)[1]);
+}
+
+const NOT_EXACT_TARGETS = [
+  "/api/reminder-calls/x/../a3",
+  "/api/reminder-calls/zz/%2e%2e/a3",
+  "/api/reminder-calls/zz/%2E%2e/a3",
+  "/api/reminder-calls/zz/.%2E/a3",
+  "/api\\reminder-calls\\a3",
+  "/api/reminder-calls\\a3",
+  "//evil/api/reminder-calls/a3",
+  "/api/reminder-calls/./a3",
+  "/api/reminder-calls/%2e/a3",
+  "/api/./reminder-calls/a3",
+  "/x/../api/reminder-calls/a3",
+  "/api/reminder-calls/a3/.",
+  "/api/reminder-calls/a3/..",
+  "http://localhost/api/reminder-calls/a3",
+];
+
+test("a mark on a path that only resolves to /api/reminder-calls/:id answers 404 and changes nothing", async (t) => {
+  const { port, appointments } = start(t);
+  for (const method of ["POST", "DELETE"]) {
+    for (const target of NOT_EXACT_TARGETS) {
+      for (const type of ["application/json", "application/x-www-form-urlencoded"]) {
+        const response = await rawJson(port, method, target, type);
+        assert.equal(statusOf(response), 404, `${method} ${target} ${type}`);
+        assert.match(response, /content-type: application\/json/i);
+        assert.equal(response.split("\r\n\r\n")[1], '{"error":"not found"}');
+      }
+    }
+  }
+  assert.equal(appointments.find((a) => a.id === "a3").reminderCalled, false);
+});
+
+test("an undo on a path that only resolves to /api/reminder-calls/:id answers 404 and keeps the mark", async (t) => {
+  const { base, port, appointments } = start(t);
+  await call(base, "/api/reminder-calls/a3", { method: "POST", headers: JSON_TYPE, body: "{}" });
+  for (const target of NOT_EXACT_TARGETS) {
+    assert.equal(statusOf(await rawJson(port, "DELETE", target)), 404, target);
+  }
+  assert.equal(appointments.find((a) => a.id === "a3").reminderCalled, true);
+});
+
+test("the list on a path that only resolves to /api/reminder-calls answers 404", async (t) => {
+  const { port } = start(t);
+  for (const target of ["/api/x/../reminder-calls", "/api/%2e/reminder-calls", "//evil/api/reminder-calls", "/api\\reminder-calls"]) {
+    const response = await raw(port, `GET ${target} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n`);
+    assert.equal(statusOf(response), 404, target);
+  }
+});
+
+test("an exact raw path still marks, with or without a query string", async (t) => {
+  const { port, appointments } = start(t);
+  const response = await rawJson(port, "POST", "/api/reminder-calls/a3?from=desk");
+  assert.equal(statusOf(response), 200);
+  assert.equal(JSON.parse(response.split("\r\n\r\n")[1]).called, true);
+  assert.equal(statusOf(await rawJson(port, "POST", "/api/reminder-calls/a1", "text/plain")), 415);
+  assert.equal(statusOf(await rawJson(port, "POST", "/api/reminder-calls/a1")), 409);
+  assert.equal(appointments.find((a) => a.id === "a3").reminderCalled, true);
+});
+
+test("GET /api/appointments and static files are served as before", async (t) => {
+  const { base } = start(t);
+  const list = await fetch(base + "/api/appointments?x=1");
+  assert.equal(list.status, 200);
+  assert.equal((await list.json()).length, 5);
+  const page = await fetch(base + "/");
+  assert.equal(page.status, 200);
+  assert.equal(page.headers.get("content-type"), "text/html");
+  const script = await fetch(base + "/app.js");
+  assert.equal(script.status, 200);
+  assert.equal(script.headers.get("content-type"), "text/javascript");
+  assert.equal((await fetch(base + "/missing.css")).status, 404);
 });
 
 test("never exposes a phone number: GET /api/reminder-calls, POST and DELETE bodies hold no seeded phone number", async (t) => {

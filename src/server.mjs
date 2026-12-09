@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { listAppointments, seedAppointments } from "./appointments/appointments.mjs";
-import { APPOINTMENT_ID, listReminderCalls, setReminderCalled } from "./appointments/reminders.mjs";
+import { listReminderCalls, setReminderCalled } from "./appointments/reminders.mjs";
 
 const PUBLIC = fileURLToPath(new URL("../public/", import.meta.url));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
@@ -27,17 +27,20 @@ export function createApp({ now = () => new Date(), appointments = seedAppointme
     if (req.method === "GET" && url.pathname === "/api/appointments") {
       return json(res, 200, listAppointments(appointments));
     }
-    if (req.method === "GET" && url.pathname === REMINDER_CALLS) {
+    // Reminder routes match the raw request path, never the resolved one, so a
+    // target that only resolves to them (dot segments, backslashes, "//host")
+    // falls through to the 404 below and changes nothing.
+    const path = exactPath(req.url);
+    if (req.method === "GET" && path === REMINDER_CALLS) {
       return json(res, 200, listReminderCalls(appointments, now()));
     }
-    const reminderCall = REMINDER_CALL.exec(url.pathname);
+    const reminderCall = path === null ? null : REMINDER_CALL.exec(path);
     if (reminderCall && (req.method === "POST" || req.method === "DELETE")) {
       // Mark and undo need a JSON content type: a cross-site form can't send it
       // without a CORS preflight, and no preflight is ever answered. Body ignored.
       if (mediaType(req.headers["content-type"]) !== "application/json") return json(res, 415, ERRORS[415]);
-      const id = reminderCall[1];
-      if (!APPOINTMENT_ID.test(id)) return json(res, 404, ERRORS[404]);
-      const result = setReminderCalled(appointments, id, req.method === "POST", now());
+      // setReminderCalled answers 404 for an id that doesn't match the id pattern.
+      const result = setReminderCalled(appointments, reminderCall[1], req.method === "POST", now());
       return result.status === 200 ? json(res, 200, result.row) : json(res, result.status, ERRORS[result.status]);
     }
     if (req.method === "GET") {
@@ -60,9 +63,24 @@ export function createApp({ now = () => new Date(), appointments = seedAppointme
       await handle(req, res);
     } catch {
       if (res.headersSent) return res.destroy();
-      json(res, 500, ERRORS[500]);
+      try {
+        json(res, 500, ERRORS[500]);
+      } catch {
+        res.destroy();
+      }
     }
   });
+}
+
+// The request target's path, raw (not decoded or resolved), without the query
+// string. null when it isn't an exact origin-form path: it must start with a
+// single "/", hold no backslash, and have no "." or ".." segment, written
+// plainly or percent-encoded in any case ("%2e", ".%2E", ...).
+function exactPath(target) {
+  const path = target.split("?", 1)[0];
+  if (!path.startsWith("/") || path.startsWith("//") || path.includes("\\")) return null;
+  if (path.split("/").some((segment) => /^(?:\.|%2e){1,2}$/i.test(segment))) return null;
+  return path;
 }
 
 // The Content-Type header's part before the first ";", trimmed and lower-cased.

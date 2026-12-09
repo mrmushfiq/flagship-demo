@@ -4,7 +4,7 @@ import { findPatient } from "../patients/patients.mjs";
 // appointment. "Tomorrow" is the calendar day after `now` in the server's
 // local time zone, so every desk talking to this server agrees on it.
 
-export const APPOINTMENT_ID = /^[A-Za-z0-9_-]{1,64}$/;
+const APPOINTMENT_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 // Start of the local calendar day `days` after `now`'s day. setDate and
 // setHours work in local time, so a day is 23 or 25 hours across a DST change.
