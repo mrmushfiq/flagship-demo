@@ -1,0 +1,45 @@
+# Written by Flagship. Runs the Flagship gate on every pull request and
+# posts the review packet as one comment, updated on each push. It runs
+# again when someone submits a review, so an approval on GitHub can
+# confirm the person the audit record names.
+# Make "Flagship gate" a required status check in branch protection, or
+# nothing stops a merge when it fails.
+name: Flagship
+
+on:
+  pull_request:
+  pull_request_review:
+    types: [submitted]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  gate:
+    name: Flagship gate
+    runs-on: ubuntu-latest
+    steps:
+      # Consider pinning each action to a full commit SHA.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check the pull request against its spec
+        env:
+          # Branch names come from the pull request author: pass them through
+          # the environment, never straight into the script.
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          # Read-only: the gate asks who opened and approved the pull request.
+          GH_TOKEN: ${{ github.token }}
+        run: node .flagship/scripts/gate.mjs --base "origin/$BASE_REF" --head HEAD --head-ref "$HEAD_REF" --pr "$PR_NUMBER" --out flagship-gate.md
+      - name: Post the review packet
+        if: always() && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('flagship-gate.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node .flagship/scripts/gate.mjs --post flagship-gate.md --pr "$PR_NUMBER"
