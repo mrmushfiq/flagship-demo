@@ -12,6 +12,23 @@
     <p class="note">Demo data: every patient is made up.</p>
   </header>
   <main>
+    <section class="reminders" aria-labelledby="reminders-heading">
+      <h2 id="reminders-heading" tabindex="-1">Reminder calls for tomorrow</h2>
+      <p id="reminders-notice" class="reminders-message" hidden></p>
+      <p id="reminders-status" class="reminders-message" hidden></p>
+      <table class="reminders-table" role="table">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">When</th>
+            <th role="columnheader" scope="col">Patient</th>
+            <th role="columnheader" scope="col">Reason</th>
+            <th role="columnheader" scope="col">Call</th>
+          </tr>
+        </thead>
+        <tbody id="reminder-calls" role="rowgroup"><tr role="row"><td role="cell" colspan="4">Loading…</td></tr></tbody>
+      </table>
+      <p id="reminders-live" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
+    </section>
     <h2>Appointments</h2>
     <table>
       <thead><tr><th>When</th><th>Patient</th><th>Reason</th></tr></thead>
