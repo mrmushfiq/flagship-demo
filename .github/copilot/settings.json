@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "flagship": {
+      "source": {
+        "source": "github",
+        "repo": "mrmushfiq/flagship"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "flagship@flagship": true
+  }
+}

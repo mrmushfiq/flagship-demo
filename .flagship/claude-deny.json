@@ -1,0 +1,14 @@
+{
+  "note": "Written by Flagship: the deny entries it manages in .claude/settings.json, from specs/project.md. Sync them with: node .flagship/scripts/settings.mjs --write",
+  "deny": [
+    "Bash(git push * main)",
+    "Bash(git push * *:main)",
+    "Bash(git push * *:refs/heads/main)",
+    "Bash(git push * master)",
+    "Bash(git push * *:master)",
+    "Bash(git push * *:refs/heads/master)",
+    "Bash(git push * dev)",
+    "Bash(git push * *:dev)",
+    "Bash(git push * *:refs/heads/dev)"
+  ]
+}
