@@ -6,16 +6,16 @@ Updated: 2026-12-09
 |---|---|---|---|
 
 ## Next
-1. Reminder calls: show which of tomorrow's appointments still need a reminder call, and let the front desk mark one as called.
-2. Search appointments by patient name.
-3. Show today's appointment count in the header.
+1. Search appointments by patient name.
+2. Show today's appointment count in the header.
+3. Add sign-in, an audit log and TLS
 
 ## Recently merged
-- none yet
+- add-reminder-calls (tier 3): reminder-call list for tomorrow's appointments with mark and undo, 2026-12-09. Spec: `specs/reminder-calls/spec.md`; archive: `specs/changes/archive/2026-12-09-add-reminder-calls/`.
 (keep the last five; the archive keeps the rest)
 
 ## Waiting on the owner
 - nothing
 
 ## Known issues
-- none
+- No sign-in, role check, audit log, TLS or SSO/MFA (Articles V and VII), waived by the owner for demo data on 2026-12-09 in add-reminder-calls
