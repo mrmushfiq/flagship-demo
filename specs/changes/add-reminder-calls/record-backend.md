@@ -18,3 +18,7 @@ delete one. The CI gate checks that rows are only added.
 | 2026-12-09 06:24 | agent:architect | finding | F12 [should-fix] architect: GitHub lists the owner as PR author while the owner is the only required code-owner reviewer (Article X); open agent PRs from a bot account | `94777b8` |
 | 2026-12-09 06:25 | @mrmushfiq | waived | F12: solo demo repo; a real team gives agents a bot account or adds a second reviewer. |  |
 | 2026-12-09 06:25 | @mrmushfiq | note | Owner accepts that the Approved copy check cannot pass on the backend slice; the frontend slice brings the strings. Fix round: F10, F11. |  |
+| 2026-12-09 06:29 | agent:backend-engineer | fixed | F10: non-UTC child-process tomorrow tests in test/reminders.test.mjs; code-reviewer verified by UTC-day mutation | `32c65a5` |
+| 2026-12-09 06:29 | agent:code-reviewer | review | Fix round re-check: F10 verified fixed; F11 code and nits correct; scope T001-T006 only; 2 nits | `32c65a5` |
+| 2026-12-09 06:30 | agent:backend-engineer | fixed | F11: reminder routes match the raw path; dot segments, backslashes and non-origin targets answer 404; security-reviewer probed 53 bypass targets, none marked | `32c65a5` |
+| 2026-12-09 06:30 | agent:security-reviewer | review | Fix round re-check: F11, N2, N3 verified fixed; no new findings; threat-model statuses unchanged | `32c65a5` |
