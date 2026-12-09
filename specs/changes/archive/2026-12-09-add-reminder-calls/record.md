@@ -25,3 +25,5 @@ delete one. The CI gate checks that rows are only added.
 | 2026-12-09 06:25 | @mrmushfiq | waived | F5: no-CORS pinned in b60ddd2; the rest is out of scope, tracked in Next. |  |
 | 2026-12-09 06:25 | @mrmushfiq | waived | F7: demo app; raise engines to Node 22 before real data. |  |
 | 2026-12-09 06:25 | @mrmushfiq | waived | F8: owner's answer 3a: the reason is needed for the call. |  |
+| 2026-12-09 06:43 | @mrmushfiq | opened | #4 into dev (integration branch, both slices merged) | `314dcab` |
+| 2026-12-09 06:43 | @mrmushfiq | check | final: npm test 48/48; copy check 19/19; audit record holds; trace vs origin/dev: no scope findings, 13 manual browser rows flagged (trace reads the browser cell as a file); QA ran them on #3 | `314dcab` |
