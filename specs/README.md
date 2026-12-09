@@ -36,7 +36,7 @@ specs/
 ```
 
 A capability is one area of the product, named in kebab-case. This
-project's capabilities: none yet. Living specs are written the
+project's capabilities: `reminder-calls`. Living specs are written the
 first time a change touches a capability; nobody backfills the whole
 product.
 
